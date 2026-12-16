@@ -13,14 +13,16 @@ import { CachedPage, cachedMetadata, pathFor, publishedStatus } from "../../lib/
 type Props = { params: Promise<{ puckPath?: string[] }> };
 
 /**
- * Cache Components needs at least one param to prerender. `/_registry` is a
- * placeholder the SDK treats as internal: it answers "missing" without asking
- * P1, so the build neither needs P1 reachable nor bakes in content. Every real
- * path, the home page included, renders on its first request and is cached by
- * tag from then on.
+ * Cache Components needs at least one param to prerender: the home page, so it
+ * is ready from the deploy on. It is tagged like every other page, so a publish
+ * still refreshes it, and every other path renders on its first request.
+ *
+ * This makes P1 a build dependency. When P1 cannot be reached, the SDK calls
+ * connection() to defer the render, which is not allowed inside the `use cache`
+ * wrappers in lib/p1-cache.tsx, so the build fails.
  */
 export function generateStaticParams() {
-  return [{ puckPath: ["_registry"] }];
+  return [{ puckPath: [] }];
 }
 
 /**
