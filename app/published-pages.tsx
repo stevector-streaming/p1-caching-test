@@ -8,6 +8,7 @@
  */
 
 import { createPublishedPage } from "@pantheon-systems/p1-next-sdk/server";
+import { cachePublishedPage } from "../move-to-SDK/cached-published-page";
 import { REMOTE_DATASOURCE_FETCHERS } from "../lib/remote-datasource-fetchers";
 import { ContentUnavailable } from "../components/content-unavailable";
 import { Client } from "./[[...puckPath]]/client";
@@ -20,3 +21,6 @@ export const published = createPublishedPage({
   fetchers: REMOTE_DATASOURCE_FETCHERS,
   titles: { home: "P1 Starter Kit" },
 });
+
+/** The same pipeline, cached and tagged per path: what the routes render. */
+export const cached = cachePublishedPage(published);

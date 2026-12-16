@@ -1,7 +1,7 @@
 import "../styles.css";
 import type { Metadata } from "next";
 import { HtmlShell } from "../../components/html-shell";
-import { cachedLanguage } from "../../lib/p1-cache";
+import { cached } from "../published-pages";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
@@ -28,6 +28,6 @@ export default async function SiteLayout({
   params: Promise<{ puckPath?: string[] }>;
 }) {
   const { puckPath = [] } = await params;
-  const lang = (await cachedLanguage(puckPath)) ?? "en";
+  const lang = (await cached.cachedLanguage(puckPath)) ?? "en";
   return <HtmlShell lang={lang}>{children}</HtmlShell>;
 }

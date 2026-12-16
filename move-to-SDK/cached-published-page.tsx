@@ -1,19 +1,40 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { loadPublishedPage } from "@pantheon-systems/p1-next-sdk/server";
+import { loadPublishedPage, type createPublishedPage } from "@pantheon-systems/p1-next-sdk/server";
 import { pagePathFromCatchAllSegments } from "@pantheon-systems/puck-css/server";
-import { published } from "../app/published-pages";
 import { P1_PAGES_TAG, p1PathTag } from "./p1-tags";
 
 /**
- * The published-page pipeline (app/published-pages.tsx), cached with
+ * A site's published-page pipeline (createPublishedPage), cached with
  * `use cache` and tagged per path, so a publish clears exactly what it changed
- * (see lib/p1-tags.ts).
+ * (see p1-tags.ts).
  *
  * The SDK's createPublishedPage reads P1 with plain fetches. Each call here
  * runs one of its functions inside a cache scope, with the params rebuilt from
  * the path segments, so the whole read and render is what gets cached.
+ *
+ * In the SDK this would be createPublishedPage's own behavior.
  */
+
+type PublishedPage = ReturnType<typeof createPublishedPage>;
+
+/**
+ * The site's pipeline, set once by cachePublishedPage. A module variable, not a
+ * closure: a `use cache` function's captured variables become part of its
+ * cache key, and this object (all functions) cannot be one.
+ */
+let pipeline: PublishedPage | null = null;
+
+function published(): PublishedPage {
+  if (!pipeline) throw new Error("cachePublishedPage(published) has not been called.");
+  return pipeline;
+}
+
+/** Cache the site's createPublishedPage pipeline. Call once, where it is created. */
+export function cachePublishedPage(page: PublishedPage) {
+  pipeline = page;
+  return { CachedPage, cachedMetadata, cachedLanguage };
+}
 
 const REVALIDATE_SECONDS = 300;
 
@@ -51,7 +72,7 @@ export async function CachedPage({ puckPath }: { puckPath: string[] }) {
   const path = pathFor(puckPath);
   cacheTag(P1_PAGES_TAG, p1PathTag(path));
   lifeFor((await publishedStatus(path)) === "ok");
-  return published.Page(paramsFor(puckPath));
+  return published().Page(paramsFor(puckPath));
 }
 
 export async function cachedMetadata(puckPath: string[]): Promise<Metadata> {
@@ -59,7 +80,7 @@ export async function cachedMetadata(puckPath: string[]): Promise<Metadata> {
   const path = pathFor(puckPath);
   cacheTag(P1_PAGES_TAG, p1PathTag(path));
   lifeFor((await publishedStatus(path)) === "ok");
-  return published.generateMetadata(paramsFor(puckPath));
+  return published().generateMetadata(paramsFor(puckPath));
 }
 
 export async function cachedLanguage(puckPath: string[]): Promise<string | null> {
@@ -67,5 +88,5 @@ export async function cachedLanguage(puckPath: string[]): Promise<string | null>
   const path = pathFor(puckPath);
   cacheTag(P1_PAGES_TAG, p1PathTag(path));
   lifeFor((await publishedStatus(path)) === "ok");
-  return published.getDocumentLanguage(paramsFor(puckPath));
+  return published().getDocumentLanguage(paramsFor(puckPath));
 }

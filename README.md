@@ -74,8 +74,8 @@ On Pantheon, the [Next.js adapter](https://docs.pantheon.io/nextjs/nextjs-adapte
 shared cache handlers at build time; `next.config.mjs` sets none of its own, which would make the
 adapter leave them out. Locally, Next's default cache is used.
 
-The site uses Cache Components. P1 reads are `use cache` functions in `lib/p1-cache.ts`, tagged as
-`lib/p1-tags.ts` describes. When a page goes live, the P1 API route clears that page's tag (and,
+The site uses Cache Components. P1 reads are `use cache` functions in
+`move-to-SDK/cached-published-page.tsx`, tagged as `move-to-SDK/p1-tags.ts` describes. When a page goes live, the P1 API route clears that page's tag (and,
 for a route template, every page's), so the next request renders it fresh. A 300-second lifetime
 is the backstop for edits made any other way.
 

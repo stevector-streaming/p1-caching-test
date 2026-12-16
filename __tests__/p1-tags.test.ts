@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { revalidateTag } = vi.hoisted(() => ({ revalidateTag: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidateTag }));
 
-import { P1_PAGES_TAG, p1PathTag, revalidateP1Publish } from "../lib/p1-tags";
+import { P1_PAGES_TAG, p1PathTag, revalidateP1Publish } from "../move-to-SDK/p1-tags";
 
 const cleared = () => revalidateTag.mock.calls.map(([tag]) => tag);
 
