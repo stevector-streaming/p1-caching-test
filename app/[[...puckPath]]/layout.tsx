@@ -1,7 +1,7 @@
 import "../styles.css";
 import type { Metadata } from "next";
 import { HtmlShell } from "../../components/html-shell";
-import { published } from "../published-pages";
+import { cachedLanguage } from "../../lib/p1-cache";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   },
 };
 
+/** Blocks on params, like the page: `<html lang>` needs the page's language. */
+export const instant = false;
+
 /** Root layout for the site: `<html lang>` is the language of the page shown. */
 export default async function SiteLayout({
   children,
@@ -24,6 +27,7 @@ export default async function SiteLayout({
   children: React.ReactNode;
   params: Promise<{ puckPath?: string[] }>;
 }) {
-  const lang = (await published.getDocumentLanguage({ params })) ?? "en";
+  const { puckPath = [] } = await params;
+  const lang = (await cachedLanguage(puckPath)) ?? "en";
   return <HtmlShell lang={lang}>{children}</HtmlShell>;
 }

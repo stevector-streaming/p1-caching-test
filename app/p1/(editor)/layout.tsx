@@ -1,4 +1,5 @@
 import "@puckeditor/core/puck.css";
+import { connection } from "next/server";
 import { pages } from "./[[...p1]]/p1-pages";
 
 // The editor renders from this layout, NOT the page. The (editor) group is a
@@ -10,4 +11,13 @@ import { pages } from "./[[...p1]]/p1-pages";
 // what keeps the editor off sibling routes: a future page like /p1/settings
 // lives outside the group and never renders the editor. Add such pages as
 // siblings of (editor), not inside it.
-export default pages.Layout;
+//
+// The editor is per-user and interactive, so it renders at request time:
+// connection() is Cache Components' replacement for `dynamic = "force-dynamic"`,
+// and `instant = false` lets the route block on it.
+export const instant = false;
+
+export default async function EditorLayout(props: Parameters<typeof pages.Layout>[0]) {
+  await connection();
+  return pages.Layout(props);
+}

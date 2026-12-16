@@ -58,7 +58,6 @@ app/
     (editor)/[[...p1]]/         # Dashboard at /p1, editor at /p1/<path>
     api/[...p1]/route.ts        # API handler for page data
     auth/[...action]/route.ts   # Login / logout callbacks
-cacheHandler.mjs                # Next.js cache handler (see "Caching" below)
 components/html-shell.tsx       # <html> and <body> shared by both root layouts
 components/locale-suggestion.tsx  # Offers a page in the visitor's saved language
 components/puck/                # Block definitions (Heading, Paragraph, Image, …)
@@ -71,11 +70,18 @@ puck.config.tsx                 # Puck editor configuration — block registry &
 
 ## Caching
 
-The site uses Pantheon's Next.js cache handler ([`@pantheon-systems/nextjs-cache-handler`](https://www.npmjs.com/package/@pantheon-systems/nextjs-cache-handler)),
-wired in through `cacheHandler.mjs` and `next.config.mjs`. On Pantheon hosting, revalidating a
-page, as the editor does when a page goes live, also purges the CDN. Anywhere else, including
-local development, it falls back to a file cache, mostly under `.next/cache/`; build metadata goes
-to `.cache/`.
+On Pantheon, the [Next.js adapter](https://docs.pantheon.io/nextjs/nextjs-adapter) supplies the
+shared cache handlers at build time; `next.config.mjs` sets none of its own, which would make the
+adapter leave them out. Locally, Next's default cache is used.
+
+The site uses Cache Components. P1 reads are `use cache` functions in `lib/p1-cache.ts`, tagged as
+`lib/p1-tags.ts` describes. When a page goes live, the P1 API route clears that page's tag (and,
+for a route template, every page's), so the next request renders it fresh. A 300-second lifetime
+is the backstop for edits made any other way.
+
+A missing page is a real 404, answered by `proxy.ts` before the page renders: with Cache
+Components the catch-all route starts its response before it can call `notFound()`, which would
+leave it a 200.
 
 ## Customizing
 
