@@ -1,5 +1,5 @@
 import "../styles.css";
-import { HtmlShell } from "../../components/html-shell";
+import { HtmlShell } from "../../move-to-SDK/html-shell";
 
 /** Root layout for the editor and its auth and API routes. */
 export default function EditorRootLayout({

@@ -1,6 +1,6 @@
 import "../styles.css";
 import type { Metadata } from "next";
-import { HtmlShell } from "../../components/html-shell";
+import { HtmlShell } from "../../move-to-SDK/html-shell";
 import { cached } from "../published-pages";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;

@@ -13,6 +13,7 @@ imports from here, and hands in what is its own (see `cachePublishedPage`).
 | `resolve-route.ts` | An action of `createP1Handler`: a path's redirect, else whether P1 has a page there, from the cache. |
 | `p1-proxy.ts` | What `createP1Middleware` does: P1's redirects and a real 404 for a path with no published page, from one cached lookup instead of a P1 call per request. |
 | `p1-client.ts` | The P1 content client those reads share. |
+| `html-shell.tsx`, `html-shell.css` | The document every P1 site layout and the editor render through, with its body reset kept out of Puck's canvas iframe. |
 | `publish-revalidation.ts` | What `createP1Handler`'s publish and revalidate do: clear the cache tags. |
 
 What stays in the site is only what Next.js needs to find in `app/` or a

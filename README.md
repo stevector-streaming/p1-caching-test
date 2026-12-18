@@ -58,11 +58,11 @@ app/
     (editor)/[[...p1]]/         # Dashboard at /p1, editor at /p1/<path>
     api/[...p1]/route.ts        # API handler for page data
     auth/[...action]/route.ts   # Login / logout callbacks
-components/html-shell.tsx       # <html> and <body> shared by both root layouts
 components/locale-suggestion.tsx  # Offers a page in the visitor's saved language
 components/puck/                # Block definitions (Heading, Paragraph, Image, …)
 components/puck/blocks/         # Blocks installed from the P1 component registry
   index.ts                      #   where you register them (see "P1 blocks" below)
+move-to-SDK/                    # P1 code headed for the SDK, incl. html-shell.tsx (<html> and <body> for both root layouts)
 lib/remote-datasources.ts       # Datasource registry (REMOTE_DATASOURCE_REGISTRY)
 lib/remote-datasource-fetchers.ts  # Fetchers backing those datasources
 puck.config.tsx                 # Puck editor configuration — block registry & categories
