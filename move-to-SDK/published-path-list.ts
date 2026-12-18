@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { P1ContentClient } from "@pantheon-systems/css-client/content";
 import { isRouteTemplatePath, matchConcretePathToTemplateParams } from "@pantheon-systems/puck-css/server";
 import { P1_PAGES_TAG, P1_PATH_LIST_TAG } from "./p1-tags";
+import { p1Client } from "./p1-client";
 
 /**
  * Every path P1 publishes for the site, from one P1 call, cached and cleared
@@ -70,16 +70,9 @@ export async function publishedPathList(): Promise<PathList | null> {
   "use cache";
   cacheTag(P1_PAGES_TAG, P1_PATH_LIST_TAG);
   try {
-    const client = new P1ContentClient({
-      baseUrl: process.env.NEXT_PUBLIC_CSS_BASE_URL,
-      apiToken: process.env.CSS_API_KEY ?? "",
-      siteId: process.env.NEXT_PUBLIC_CSS_SITE_ID ?? "",
-      branchId: process.env.NEXT_PUBLIC_CSS_BRANCH_ID ?? "main",
-      clientId: "p1-public-read",
-    });
     // includeInherited: on a Workstream other than main, the per-path read
     // also serves the pages it inherits from main.
-    const { pages, siteLocales } = await client.getPagePaths({ includeInherited: true });
+    const { pages, siteLocales } = await p1Client({ workstream: true }).getPagePaths({ includeInherited: true });
     const paths = pages.map((page) => normalizePath(page.path));
     cacheLife(LIST_LIFE);
     return {

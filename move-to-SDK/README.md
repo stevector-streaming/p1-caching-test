@@ -9,8 +9,10 @@ imports from here, and hands in what is its own (see `cachePublishedPage`).
 | `p1-tags.ts` | The cache tags for P1 content, and what a publish clears. |
 | `cached-published-page.tsx` | `createPublishedPage`'s pipeline, cached with `use cache` and tagged per path. |
 | `published-path-list.ts` | Part of `createPublishedPage`: every published path from one P1 call, cached, so a page check needs no P1 call per path. |
-| `path-exists-route.ts` | An action of `createP1Handler`: whether P1 has a page at a path, from the cache. |
-| `missing-page-404.ts` | An option of `createP1Middleware`: a real 404 status for a path with no published page. |
+| `cached-redirect.ts` | `createP1Middleware`'s redirect lookup, cached per path. |
+| `resolve-route.ts` | An action of `createP1Handler`: a path's redirect, else whether P1 has a page there, from the cache. |
+| `p1-proxy.ts` | What `createP1Middleware` does: P1's redirects and a real 404 for a path with no published page, from one cached lookup instead of a P1 call per request. |
+| `p1-client.ts` | The P1 content client those reads share. |
 | `publish-revalidation.ts` | What `createP1Handler`'s publish and revalidate do: clear the cache tags. |
 
 What stays in the site is only what Next.js needs to find in `app/` or a
