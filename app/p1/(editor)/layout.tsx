@@ -13,8 +13,9 @@ import { pages } from "./[[...p1]]/p1-pages";
 // siblings of (editor), not inside it.
 //
 // The editor is per-user and interactive, so it renders at request time:
-// connection() is Cache Components' replacement for `dynamic = "force-dynamic"`,
-// and `instant = false` lets the route block on it.
+// connection() is Cache Components' replacement for `dynamic = "force-dynamic"`.
+// It waits outside any Suspense boundary, and `instant = false` tells Next's
+// instant-navigation check (run in development) that the wait is intended.
 export const instant = false;
 
 export default async function EditorLayout(props: Parameters<typeof pages.Layout>[0]) {

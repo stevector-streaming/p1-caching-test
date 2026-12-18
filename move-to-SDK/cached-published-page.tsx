@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
+import { notFound } from "next/navigation";
 import { loadPublishedPage, type createPublishedPage } from "@pantheon-systems/p1-next-sdk/server";
 import { pagePathFromCatchAllSegments } from "@pantheon-systems/puck-css/server";
 import { P1_PAGES_TAG, P1_PATH_LIST_TAG, p1PathTag } from "./p1-tags";
@@ -31,10 +32,62 @@ function published(): PublishedPage {
   return pipeline;
 }
 
-/** Cache the site's createPublishedPage pipeline. Call once, where it is created. */
+/**
+ * Cache the site's createPublishedPage pipeline. Call once, where it is created.
+ *
+ * Returns what the catch-all route and its layout use, under the names
+ * createPublishedPage uses (Page, generateMetadata, generateStaticParams,
+ * getDocumentLanguage), plus the cached reads underneath them for another route.
+ */
 export function cachePublishedPage(page: PublishedPage) {
   pipeline = page;
-  return { CachedPage, cachedMetadata, cachedLanguage };
+  return {
+    Page,
+    generateMetadata,
+    generateStaticParams,
+    getDocumentLanguage,
+    CachedPage,
+    cachedMetadata,
+    cachedLanguage,
+  };
+}
+
+type RouteProps = { params: Promise<{ puckPath?: string[] }> };
+
+/**
+ * Cache Components needs at least one param to prerender: the home page, so it
+ * is ready from the deploy on. It is tagged like every other page, so a publish
+ * still refreshes it, and every other path renders on its first request.
+ *
+ * This makes P1 a build dependency. When P1 cannot be reached, the SDK calls
+ * connection() to defer the render, which is not allowed inside the `use cache`
+ * wrappers below, so the build fails.
+ */
+function generateStaticParams() {
+  return [{ puckPath: [] }];
+}
+
+async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
+  const { puckPath = [] } = await params;
+  return cachedMetadata(puckPath);
+}
+
+/** The page's language, for `<html lang>`: null when it has none or is missing. */
+async function getDocumentLanguage({ params }: RouteProps): Promise<string | null> {
+  const { puckPath = [] } = await params;
+  return cachedLanguage(puckPath);
+}
+
+/**
+ * The catch-all route's page. A missing path normally never gets here: the
+ * proxy answers it with a real 404 first, since a response that has started
+ * streaming cannot change its status. notFound() is the backstop.
+ */
+async function Page({ params }: RouteProps) {
+  const { puckPath = [] } = await params;
+  const path = pathFor(puckPath);
+  if (path !== "/" && (await pathStatus(path)) === "missing") notFound();
+  return <CachedPage puckPath={puckPath} />;
 }
 
 const REVALIDATE_SECONDS = 300;

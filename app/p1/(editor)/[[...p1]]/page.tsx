@@ -11,6 +11,8 @@ export async function generateMetadata(props: Parameters<typeof pages.generateMe
 
 /**
  * Was `dynamic = "force-dynamic"`, which Cache Components rejects. The editor
- * renders at request time from its layout (see ../layout.tsx).
+ * renders at request time because of connection() (see ../layout.tsx);
+ * `instant = false` only tells Next's instant-navigation check, which runs in
+ * development, that this page waits on it by design.
  */
 export const instant = false;

@@ -16,7 +16,13 @@ export const metadata: Metadata = {
   },
 };
 
-/** Blocks on params, like the page: `<html lang>` needs the page's language. */
+/**
+ * Not instant: `<html lang>` needs the page's language, so this layout waits
+ * on params outside any Suspense boundary (a root attribute cannot be wrapped
+ * in one). This tells Next's instant-navigation check (run in development) that
+ * the wait is intended. Must stay a literal here: Next reads segment config by
+ * static analysis.
+ */
 export const instant = false;
 
 /** Root layout for the site: `<html lang>` is the language of the page shown. */
@@ -27,7 +33,6 @@ export default async function SiteLayout({
   children: React.ReactNode;
   params: Promise<{ puckPath?: string[] }>;
 }) {
-  const { puckPath = [] } = await params;
-  const lang = (await cached.cachedLanguage(puckPath)) ?? "en";
+  const lang = (await cached.getDocumentLanguage({ params })) ?? "en";
   return <HtmlShell lang={lang}>{children}</HtmlShell>;
 }
