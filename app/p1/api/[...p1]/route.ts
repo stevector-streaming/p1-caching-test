@@ -1,4 +1,5 @@
 import { createP1Handler } from "@pantheon-systems/p1-next-sdk/server";
+import { withPublishRevalidation } from "../../../../move-to-SDK/publish-revalidation";
 import config from "../../../../puck.config";
 import { REMOTE_DATASOURCE_FETCHERS } from "../../../../lib/remote-datasource-fetchers";
 import { REMOTE_DATASOURCE_REGISTRY } from "../../../../lib/remote-datasources";
@@ -13,4 +14,5 @@ const handler = createP1Handler({
   builtinDatasourceRegistry: REMOTE_DATASOURCE_REGISTRY,
 });
 
-export const { GET, POST, DELETE } = handler;
+/** Publishing also clears the cache tags: see move-to-SDK/publish-revalidation.ts. */
+export const { GET, POST, DELETE } = withPublishRevalidation(handler);

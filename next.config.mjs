@@ -3,9 +3,13 @@ const require = createRequire(import.meta.url);
 
 export default {
   reactStrictMode: true,
-  // Keep the cache handler out of transpilePackages: it breaks the handler's edge-runtime entry.
-  cacheHandler: require.resolve("./cacheHandler.mjs"),
-  cacheMaxMemorySize: 0,
+  // No cacheHandler: on Pantheon the Next.js adapter injects the shared cache
+  // handlers at build time, and setting one here makes it leave them out.
+  // Cache Components: P1 reads are tagged `use cache` functions (lib/p1-cache.ts)
+  // that a publish clears by tag. A response that has started streaming cannot
+  // become a 404, so proxy.ts answers missing pages with a 404 itself.
+  cacheComponents: true,
+  partialPrefetching: false,
   experimental: {
     staleTimes: {
       dynamic: 0,
