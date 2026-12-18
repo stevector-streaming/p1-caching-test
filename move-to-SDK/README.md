@@ -8,6 +8,7 @@ imports from here, and hands in what is its own (see `cachePublishedPage`).
 |---|---|
 | `p1-tags.ts` | The cache tags for P1 content, and what a publish clears. |
 | `cached-published-page.tsx` | `createPublishedPage`'s pipeline, cached with `use cache` and tagged per path. |
+| `published-path-list.ts` | Part of `createPublishedPage`: every published path from one P1 call, cached, so a page check needs no P1 call per path. |
 | `path-exists-route.ts` | An action of `createP1Handler`: whether P1 has a page at a path, from the cache. |
 | `missing-page-404.ts` | An option of `createP1Middleware`: a real 404 status for a path with no published page. |
 | `publish-revalidation.ts` | What `createP1Handler`'s publish and revalidate do: clear the cache tags. |

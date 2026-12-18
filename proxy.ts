@@ -11,7 +11,7 @@ const p1Middleware = createP1Middleware({
 /**
  * Time spent in the P1 middleware (its P1 redirect lookup), per request.
  * withMissingPage404 hands the middleware the same Request it was given, so
- * the proxy below can read it back; whatever else it spent is the path check.
+ * the proxy below can read it back.
  */
 const redirectMs = new WeakMap<Request, number>();
 
@@ -32,19 +32,22 @@ const round = (ms: number) => Math.round(ms * 10) / 10;
 /**
  * Times the proxy on every request that reaches the server: a Server-Timing
  * header for spot checks, and one JSON log line for aggregating real traffic.
- * `p1-redirect` matches main's; `p1-path-check` is the self-request asking
- * whether a page exists (about 0 when it is skipped). Temporary, for measurement.
+ * `p1-redirect` matches main's. The page check (a self-request asking whether
+ * a page exists) runs alongside it, so its own length is not visible here:
+ * `p1-path-check-wait` is how long the proxy kept waiting on it after the
+ * redirect lookup finished (about 0 when it was faster, or skipped).
+ * Temporary, for measurement.
  */
 export async function proxy(request: Request) {
   const start = performance.now();
   const response = await p1Proxy(request);
   const total = performance.now() - start;
   const redirect = redirectMs.get(request) ?? 0;
-  const pathCheck = Math.max(0, total - redirect);
+  const pathCheckWait = Math.max(0, total - redirect);
 
   response.headers.append(
     "Server-Timing",
-    `p1-redirect;dur=${round(redirect)}, p1-path-check;dur=${round(pathCheck)}, p1-proxy;dur=${round(total)}`,
+    `p1-redirect;dur=${round(redirect)}, p1-path-check-wait;dur=${round(pathCheckWait)}, p1-proxy;dur=${round(total)}`,
   );
 
   const path = new URL(request.url).pathname;
@@ -54,7 +57,7 @@ export async function proxy(request: Request) {
       JSON.stringify({
         evt: "p1_proxy",
         redirectMs: round(redirect),
-        pathCheckMs: round(pathCheck),
+        pathCheckWaitMs: round(pathCheckWait),
         totalMs: round(total),
         path,
         status: response.status,

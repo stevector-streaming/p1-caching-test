@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { loadPublishedPage, type createPublishedPage } from "@pantheon-systems/p1-next-sdk/server";
 import { pagePathFromCatchAllSegments } from "@pantheon-systems/puck-css/server";
-import { P1_PAGES_TAG, p1PathTag } from "./p1-tags";
+import { P1_PAGES_TAG, P1_PATH_LIST_TAG, p1PathTag } from "./p1-tags";
+import { pathStatusFromList, publishedPathList } from "./published-path-list";
 
 /**
  * A site's published-page pipeline (createPublishedPage), cached with
@@ -66,6 +67,25 @@ export async function publishedStatus(path: string) {
   return status;
 }
 
+/**
+ * Whether P1 has a page at a path, and what answered: the list of every
+ * published path when it can tell (no P1 call per path), else the per-path
+ * read. "ok", "missing" or "unavailable", like publishedStatus.
+ */
+export async function resolvePathStatus(path: string) {
+  const list = await publishedPathList();
+  const fromList = list ? pathStatusFromList(list, path) : "unknown";
+  if (fromList !== "unknown") return { status: fromList, from: "list" as const };
+  return { status: await publishedStatus(path), from: "page" as const };
+}
+
+export async function pathStatus(path: string) {
+  return (await resolvePathStatus(path)).status;
+}
+
+/** SDK's default title for a missing page (createPublishedPage's metadataFor). */
+const NOT_FOUND_TITLE = "Not Found";
+
 /** The rendered page. Call only for a path that is not missing. */
 export async function CachedPage({ puckPath }: { puckPath: string[] }) {
   "use cache";
@@ -78,15 +98,20 @@ export async function CachedPage({ puckPath }: { puckPath: string[] }) {
 export async function cachedMetadata(puckPath: string[]): Promise<Metadata> {
   "use cache";
   const path = pathFor(puckPath);
-  cacheTag(P1_PAGES_TAG, p1PathTag(path));
-  lifeFor((await publishedStatus(path)) === "ok");
+  cacheTag(P1_PAGES_TAG, P1_PATH_LIST_TAG, p1PathTag(path));
+  const status = await pathStatus(path);
+  lifeFor(status === "ok");
+  // Answered from the list: no per-path read for a path that is not there.
+  if (status === "missing") return { title: NOT_FOUND_TITLE };
   return published().generateMetadata(paramsFor(puckPath));
 }
 
 export async function cachedLanguage(puckPath: string[]): Promise<string | null> {
   "use cache";
   const path = pathFor(puckPath);
-  cacheTag(P1_PAGES_TAG, p1PathTag(path));
-  lifeFor((await publishedStatus(path)) === "ok");
+  cacheTag(P1_PAGES_TAG, P1_PATH_LIST_TAG, p1PathTag(path));
+  const status = await pathStatus(path);
+  lifeFor(status === "ok");
+  if (status === "missing") return null;
   return published().getDocumentLanguage(paramsFor(puckPath));
 }

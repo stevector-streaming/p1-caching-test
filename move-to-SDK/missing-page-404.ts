@@ -27,6 +27,10 @@ async function isMissing(pathname: string): Promise<boolean> {
  * Wraps the P1 middleware: its redirects first, then a real 404 for a path
  * with no published page.
  *
+ * The redirect lookup and the page check each go to P1, so they run at the
+ * same time: the proxy waits for the slower one, not both in turn. A redirect
+ * still wins; the page check it makes unneeded is left to finish unread.
+ *
  * With Cache Components the catch-all starts its response before it can call
  * notFound(), so the 404 page it renders would go out as a 200. The status is
  * set here instead; the request is rewritten to itself, so the page still
@@ -36,14 +40,15 @@ async function isMissing(pathname: string): Promise<boolean> {
  */
 export function withMissingPage404(middleware: Proxy): Proxy {
   return async function proxy(request) {
+    const url = new URL(request.url);
+    const pathname = url.pathname.replace(/\/+$/, "") || "/";
+    // Started before the middleware runs; isMissing never rejects.
+    const missing = NOT_A_PAGE.test(pathname) ? Promise.resolve(false) : isMissing(pathname);
+
     const response = await middleware(request);
     if (response.headers.has("location")) return response;
 
-    const url = new URL(request.url);
-    const pathname = url.pathname.replace(/\/+$/, "") || "/";
-    if (!NOT_A_PAGE.test(pathname) && (await isMissing(pathname))) {
-      return NextResponse.rewrite(url, { status: 404 });
-    }
+    if (await missing) return NextResponse.rewrite(url, { status: 404 });
     return response;
   };
 }

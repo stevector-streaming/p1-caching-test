@@ -8,7 +8,7 @@
  */
 
 import { notFound } from "next/navigation";
-import { pathFor, publishedStatus } from "../../move-to-SDK/cached-published-page";
+import { pathFor, pathStatus } from "../../move-to-SDK/cached-published-page";
 import { cached } from "../published-pages";
 
 type Props = { params: Promise<{ puckPath?: string[] }> };
@@ -41,6 +41,6 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const { puckPath = [] } = await params;
   const path = pathFor(puckPath);
-  if (path !== "/" && (await publishedStatus(path)) === "missing") notFound();
+  if (path !== "/" && (await pathStatus(path)) === "missing") notFound();
   return <cached.CachedPage puckPath={puckPath} />;
 }

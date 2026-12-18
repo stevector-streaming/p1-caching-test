@@ -6,8 +6,11 @@ import { revalidateTag } from "next/cache";
  * - P1_PAGES_TAG: every P1 read. Cleared when a route template publishes,
  *   since one template backs many URLs.
  * - p1PathTag(path): one path's page, metadata, language and existence check.
+ * - P1_PATH_LIST_TAG: the list of every published path. Cleared by every
+ *   publish, since any publish can add a path to it.
  */
 export const P1_PAGES_TAG = "p1:pages";
+export const P1_PATH_LIST_TAG = "p1:path-list";
 
 export function p1PathTag(path: string): string {
   return `p1:path:${path}`;
@@ -21,5 +24,6 @@ export function p1PathTag(path: string): string {
 export function revalidateP1Publish(path: string): void {
   const expireNow = { expire: 0 };
   revalidateTag(p1PathTag(path), expireNow);
+  revalidateTag(P1_PATH_LIST_TAG, expireNow);
   if (path.includes(":")) revalidateTag(P1_PAGES_TAG, expireNow);
 }
